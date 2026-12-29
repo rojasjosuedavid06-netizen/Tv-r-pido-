@@ -6,6 +6,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: unzip -o TVRapida.zip
+      - run: |
+          python3 - <<'PY'
+          p='app/src/main/java/com/tvrapida/launcher/MainActivity.java'
+          s=open(p).read()
+          if 'int dp(' not in s:
+              s=s.rstrip()
+              s=s[:s.rfind('}')]+' int dp(int v){return (int)(v*getResources().getDisplayMetrics().density);} }'
+              open(p,'w').write(s)
+          PY
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
